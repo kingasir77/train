@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>نظام إدارة فترات التدريب</title>
+    
+    <link rel="stylesheet" href="plugins/flatpickr.min.css">
+    <script src="plugins/moment.min.js"></script>
+    <script src="plugins/moment-hijri.min.js"></script>
+    <script src="plugins/flatpickr.js"></script>
+
+    <style>
+        :root {
+            --bg-site: #f8fafc;
+            --primary: #2563eb;
+            --accent-blue: #eff6ff;
+            --card-white: #ffffff;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --success: #059669;
+            --danger: #dc2626;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --radius: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'FS Albert Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: var(--bg-site);
+            color: var(--text-dark);
+            padding: 15px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 20px; }
+        header h1 { font-weight: 900; color: var(--primary); font-size: 1.6rem; }
+
+        .section-card {
+            background: var(--card-white);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e2e8f0;
+        }
+
+        .unit-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
+        .unit-title { font-weight: 800; font-size: 1rem; color: var(--text-dark); }
+
+        .grid-layout { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media (min-width: 768px) { .grid-layout { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
+
+        label { display: block; margin-bottom: 5px; font-weight: 700; font-size: 0.8rem; color: var(--text-light); }
+
+        input, select {
+            width: 100%; padding: 12px; border: 2px solid #f1f5f9;
+            background-color: #f8fafc; border-radius: 12px;
+            font-family: inherit; font-size: 0.9rem; outline: none;
+        }
+
+        input:focus { border-color: var(--primary); background: #fff; }
+
+        .btn-action {
+            background: var(--primary); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: 800;
+            width: 100%; margin-top: 10px; cursor: pointer;
+        }
+
+        .info-display { background: #f8fafc; padding: 15px; border-radius: 15px; margin-top: 15px; display: grid; grid-template-columns: 1fr; gap: 10px; border: 1px dashed #cbd5e1; }
+        @media (min-width: 600px) { .info-display { grid-template-columns: repeat(3, 1fr); } }
+        .info-item { padding: 8px; background: white; border-radius: 10px; border: 1px solid #f1f5f9; text-align: center;}
+        .info-label { font-size: 0.65rem; color: var(--text-light); font-weight: 700; display: block; }
+        .info-value { font-weight: 800; color: var(--text-dark); font-size: 0.85rem; }
+
+        .results-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+        @media (min-width: 600px) { .results-grid { grid-template-columns: repeat(3, 1fr); } }
+        .result-box { background: #fff; border: 1px solid #f1f5f9; padding: 12px; border-radius: 15px; text-align: center; }
+        .result-box.highlight { border: 2px solid var(--success); background: #f0fdf4; }
+        .val-main { display: block; font-size: 1.1rem; font-weight: 900; color: var(--primary); }
+        .val-sub { font-size: 0.75rem; color: var(--text-light); }
+
+        .hijri-group { display: flex; gap: 4px; margin-bottom: 8px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { font-size: 0.75rem; color: var(--text-light); text-align: right; padding: 8px; }
+        td { padding: 10px; background: #f8fafc; font-size: 0.8rem; border-bottom: 2px solid white; }
+        .delete-link { color: var(--danger); background: #fee2e2; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+
+        footer { text-align: center; margin-top: 30px; padding: 15px; border-top: 1px solid #e2e8f0; color: var(--text-light); font-size: 0.8rem; }
+        .designer-name { color: var(--primary); font-weight: 800; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header><h1>مساعد فترات التدريب</h1></header>
+
+        <div class="section-card">
+            <div class="unit-header"><div class="unit-title">⚙️ البيانات الأساسية</div></div>
+            <div class="grid-layout">
+                <div>
+                    <label>المدة المقررة</label>
+                    <select id="level" onchange="calculate()">
+                        <option value="18">18 شهر (المستوى الخامس)</option>
+                        <option value="24">24 شهر (المستوى السابع)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>تاريخ المباشرة (ميلادي)</label>
+                    <input type="text" id="startDate" class="datepicker" readonly placeholder="اختر التاريخ">
+                </div>
+            </div>
+            <div id="baseInfoBox" style="display:none;" class="info-display">
+                <div class="info-item"><span class="info-label">البداية (هجري)</span><span id="startH" class="info-value">-</span></div>
+                <div class="info-item"><span class="info-label">النهاية (ميلادي)</span><span id="endM_base" class="info-value">-</span></div>
+                <div class="info-item"><span class="info-label">النهاية (هجري)</span><span id="endH_base" class="info-value">-</span></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="unit-header"><div class="unit-title">🕒 إضافة تمديد</div></div>
+            <div class="grid-layout">
+                <div>
+                    <label>ميلادي</label>
+                    <input type="text" id="excStartM" class="datepicker" placeholder="من" style="margin-bottom:8px;" readonly>
+                    <input type="text" id="excEndM" class="datepicker" placeholder="إلى" readonly>
+                </div>
+                <div>
+                    <label>هجري</label>
+                    <div class="hijri-group">
+                        <select id="hDayS"><option value="">يوم</option></select>
+                        <select id="hMonthS"><option value="">شهر</option></select>
+                        <select id="hYearS"><option value="">سنة</option></select>
+                    </div>
+                    <div class="hijri-group">
+                        <select id="hDayE"><option value="">يوم</option></select>
+                        <select id="hMonthE"><option value="">شهر</option></select>
+                        <select id="hYearE"><option value="">سنة</option></select>
+                    </div>
+                </div>
+                <div>
+                    <label>أيام مباشرة</label>
+                    <input type="number" id="excDays" placeholder="أدخل عدد الأيام">
+                    <button class="btn-action" onclick="addException()">حفظ التمديد</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="unit-header"><div class="unit-title">✅ النتائج</div></div>
+            <table id="excTable">
+                <thead><tr><th>الفترة</th><th>الأيام</th><th>حذف</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <div class="results-grid">
+                <div class="result-box"><span class="info-label">إجمالي التمديد</span><span class="val-main" id="totalExc">0 يوم</span></div>
+                <div class="result-box"><span class="info-label">المباشرة المعدلة</span><span class="val-main" id="finalStartM">-</span><span class="val-sub" id="finalStartH">-</span></div>
+                <div class="result-box highlight"><span class="info-label" style="color:var(--success)">التخرج النهائي</span><span class="val-main" id="finalEndM" style="color:var(--success)">-</span><span class="val-sub" id="finalEndH">-</span></div>
+            </div>
+        </div>
+
+        <footer>
+            <p>تم التطوير بواسطة المبرمج <span class="designer-name">ماجد العسيري</span> &copy; 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        let bStart = null, exceptions = [];
+
+        window.onload = function() {
+            // 1. تعبئة القوائم الهجرية
+            const months = ["محرم", "صفر", "ربيع 1", "ربيع 2", "جمادى 1", "جمادى 2", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+            const currYear = parseInt(moment().format('iYYYY'));
+            const elements = ['hDayS', 'hDayE', 'hMonthS', 'hMonthE', 'hYearS', 'hYearE'];
+            
+            // التأكد من وجود العناصر قبل تعبئتها
+            const ds = [document.getElementById('hDayS'), document.getElementById('hDayE')];
+            const ms = [document.getElementById('hMonthS'), document.getElementById('hMonthE')];
+            const ys = [document.getElementById('hYearS'), document.getElementById('hYearE')];
+
+            ds.forEach(s => { for(let i=1; i<=30; i++) s.innerHTML += `<option value="${i}">${i}</option>`; });
+            ms.forEach(s => { months.forEach((m, i) => s.innerHTML += `<option value="${i+1}">${m}</option>`); });
+            ys.forEach(s => { for(let i=currYear-2; i<=currYear+5; i++) s.innerHTML += `<option value="${i}">${i}</option>`; });
+
+            // 2. تهيئة المستعرض
+            const Arabic = {
+                weekdays: { shorthand: ["أحد", "نثن", "ثلاث", "ربع", "خمس", "جمعة", "سبت"], longhand: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"] },
+                months: { shorthand: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], longhand: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"] }
+            };
+            flatpickr.localize(Arabic);
+            flatpickr(".datepicker", {
+                dateFormat: "Y-m-d",
+                disableMobile: true,
+                onChange: function(d, str, inst) {
+                    if (inst.element.id === "startDate") { bStart = d[0]; calculate(); }
+                }
+            });
+        };
+
+        function toH(date) { return moment(date).format('iD iMMMM iYYYY') + " هـ"; }
+
+        function calculate() {
+            if (!bStart) return;
+            document.getElementById('baseInfoBox').style.display = 'grid';
+            document.getElementById('startH').innerText = toH(bStart);
+            let baseEnd = moment(bStart).add(parseInt(document.getElementById('level').value), 'months');
+            document.getElementById('endM_base').innerText = baseEnd.format('YYYY-MM-DD');
+            document.getElementById('endH_base').innerText = toH(baseEnd.toDate());
+            render();
+        }
+
+        function addException() {
+            if (!bStart) return alert("اختر تاريخ المباشرة أولاً");
+            let start, end;
+            const dInp = document.getElementById('excDays').value;
+            const hS = { d: document.getElementById('hDayS').value, m: document.getElementById('hMonthS').value, y: document.getElementById('hYearS').value };
+            const hE = { d: document.getElementById('hDayE').value, m: document.getElementById('hMonthE').value, y: document.getElementById('hYearE').value };
+
+            if (hS.y && hS.m && hS.d) {
+                start = moment(`${hS.y}-${hS.m}-${hS.d}`, 'iYYYY-iM-iD');
+                end = dInp ? moment(start).add(parseInt(dInp)-1, 'days') : moment(`${hE.y}-${hE.m}-${hE.d}`, 'iYYYY-iM-iD');
+            } else if (document.getElementById('excStartM').value) {
+                start = moment(document.getElementById('excStartM').value);
+                end = dInp ? moment(start).add(parseInt(dInp)-1, 'days') : moment(document.getElementById('excEndM').value);
+            } else if (dInp) {
+                start = moment(bStart);
+                end = moment(start).add(parseInt(dInp)-1, 'days');
+            }
+
+            if (!start || !end || !start.isValid()) return alert("تأكد من البيانات");
+            exceptions.push({ range: start.format('MM/DD') + " ➔ " + end.format('MM/DD'), accepted: end.diff(start, 'days') + 1 });
+            render();
+        }
+
+        function render() {
+            const tb = document.querySelector("#excTable tbody");
+            tb.innerHTML = ""; let total = 0;
+            exceptions.forEach((ex, i) => {
+                total += ex.accepted;
+                tb.innerHTML += `<tr><td>${ex.range}</td><td>${ex.accepted} ي</td><td><button class="delete-link" onclick="remove(${i})">X</button></td></tr>`;
+            });
+            document.getElementById('totalExc').innerText = total + " يوم";
+            if (bStart) {
+                let curS = moment(bStart).add(total, 'days');
+                document.getElementById('finalStartM').innerText = curS.format('YYYY-MM-DD');
+                document.getElementById('finalStartH').innerText = toH(curS.toDate());
+                let finE = moment(curS).add(parseInt(document.getElementById('level').value), 'months');
+                document.getElementById('finalEndM').innerText = finE.format('YYYY-MM-DD');
+                document.getElementById('finalEndH').innerText = toH(finE.toDate());
+            }
+        }
+        function remove(i) { exceptions.splice(i, 1); render(); }
+    </script>
+</body>
+</html>
